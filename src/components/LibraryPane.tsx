@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { childrenOf, useTree } from "../store";
 import type { NodeDto, TemplateDto } from "../types";
 import CardRenderer from "./CardRenderer";
@@ -123,26 +123,30 @@ export default function LibraryPane({ nodeId }: { nodeId: string }) {
   const { nodes, load, select } = useTree();
   const lib = nodes.find((n) => n.id === nodeId);
   const items = childrenOf(nodes, nodeId);
+  const itemIds = items.map((i) => i.id).join(","); // 稳定依赖：仅当子项集合真正变化时才重新加载
   const [metas, setMetas] = useState<Record<string, MetaInfo | null>>({});
   const [busy, setBusy] = useState(false);
 
-  const loadMetas = useCallback(async () => {
-    const entries = await Promise.all(
-      items.map(async (it) => {
-        try {
-          const m = await invoke<MetaInfo | null>("list_library_meta", { itemNodeId: it.id });
-          return [it.id, m] as const;
-        } catch {
-          return [it.id, null] as const;
-        }
-      }),
-    );
-    setMetas(Object.fromEntries(entries));
-  }, [items]);
-
   useEffect(() => {
-    loadMetas();
-  }, [loadMetas]);
+    let cancelled = false;
+    const ids = itemIds ? itemIds.split(",") : [];
+    void (async () => {
+      const entries = await Promise.all(
+        ids.map(async (id): Promise<readonly [string, MetaInfo | null]> => {
+          try {
+            const m = await invoke<MetaInfo | null>("list_library_meta", { itemNodeId: id });
+            return [id, m] as const;
+          } catch {
+            return [id, null] as const;
+          }
+        }),
+      );
+      if (!cancelled) setMetas(Object.fromEntries(entries));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [itemIds]);
 
   if (!lib) return <div className="p-6 text-body-sm text-error">库节点不存在</div>;
 
