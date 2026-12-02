@@ -85,6 +85,8 @@ pub struct TemplateSnapshot {
     pub components: serde_json::Value,
     #[serde(default)]
     pub auto_height: bool,
+    #[serde(default)]
+    pub back_components: serde_json::Value,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -215,7 +217,7 @@ pub fn snapshot_node(conn: &Connection, id: &str) -> Result<NodeSnapshot, String
     // v2：模板 / 卡片 / 表格卡片视图配置
     let template = if node_type == "template" {
         conn.query_row(
-            "SELECT rule_id, size, theme, components, auto_height FROM template WHERE node_id = ?1",
+            "SELECT rule_id, size, theme, components, auto_height, back_components FROM template WHERE node_id = ?1",
             params![id],
             |r| {
                 Ok(TemplateSnapshot {
@@ -225,6 +227,8 @@ pub fn snapshot_node(conn: &Connection, id: &str) -> Result<NodeSnapshot, String
                     components: serde_json::from_str(&r.get::<_, String>(3)?)
                         .unwrap_or(serde_json::Value::Array(vec![])),
                     auto_height: r.get::<_, i64>(4)? != 0,
+                    back_components: serde_json::from_str(&r.get::<_, String>(5)?)
+                        .unwrap_or(serde_json::Value::Array(vec![])),
                 })
             },
         )
@@ -319,7 +323,7 @@ pub fn snapshot_node(conn: &Connection, id: &str) -> Result<NodeSnapshot, String
         // 内嵌模板定义：导出单卡时对方没有模板也能渲染
         let template = conn
             .query_row(
-                "SELECT rule_id, size, theme, components, auto_height FROM template WHERE node_id = ?1",
+                "SELECT rule_id, size, theme, components, auto_height, back_components FROM template WHERE node_id = ?1",
                 params![template_id],
                 |r| {
                     Ok(TemplateSnapshot {
@@ -329,6 +333,8 @@ pub fn snapshot_node(conn: &Connection, id: &str) -> Result<NodeSnapshot, String
                         components: serde_json::from_str(&r.get::<_, String>(3)?)
                             .unwrap_or(serde_json::Value::Array(vec![])),
                         auto_height: r.get::<_, i64>(4)? != 0,
+                        back_components: serde_json::from_str(&r.get::<_, String>(5)?)
+                            .unwrap_or(serde_json::Value::Array(vec![])),
                     })
                 },
             )
@@ -444,13 +450,14 @@ pub fn insert_snapshot(
     // v2：模板 / 卡片 / 卡片视图配置
     if let Some(t) = &snap.template {
         conn.execute(
-            "INSERT OR REPLACE INTO template (node_id, rule_id, size, theme, components, auto_height, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            "INSERT OR REPLACE INTO template (node_id, rule_id, size, theme, components, back_components, auto_height, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
             params![
                 id,
                 t.rule_id,
                 t.size,
                 t.theme,
                 serde_json::to_string(&t.components).unwrap_or_else(|_| "[]".to_string()),
+                serde_json::to_string(&t.back_components).unwrap_or_else(|_| "[]".to_string()),
                 t.auto_height as i64,
                 now_ms()
             ],
@@ -481,12 +488,13 @@ pub fn insert_snapshot(
                 )
                 .map_err(|e| e.to_string())?;
                 conn.execute(
-                    "INSERT INTO template (node_id, rule_id, size, theme, components, auto_height, updated_at) VALUES (?1, NULL, ?2, ?3, ?4, ?5, ?6)",
+                    "INSERT INTO template (node_id, rule_id, size, theme, components, back_components, auto_height, updated_at) VALUES (?1, NULL, ?2, ?3, ?4, ?5, ?6, ?7)",
                     params![
                         new_tid,
                         t.size,
                         t.theme,
                         serde_json::to_string(&t.components).unwrap_or_else(|_| "[]".to_string()),
+                        serde_json::to_string(&t.back_components).unwrap_or_else(|_| "[]".to_string()),
                         t.auto_height as i64,
                         ts
                     ],
@@ -712,7 +720,7 @@ pub fn create_node(
         // 归属：父链上最近的 label 祖先（规则）；根级模板 rule_id 为 NULL（全局可用）
         let rule_id = nearest_label_ancestor(&conn, parent_id.as_deref())?;
         conn.execute(
-            "INSERT INTO template (node_id, rule_id, size, theme, components, auto_height, updated_at) VALUES (?1, ?2, 'npc', 'cream', '[]', 0, ?3)",
+            "INSERT INTO template (node_id, rule_id, size, theme, components, back_components, auto_height, updated_at) VALUES (?1, ?2, 'npc', 'cream', '[]', '[]', 0, ?3)",
             params![id, rule_id, ts],
         )
         .map_err(|e| e.to_string())?;

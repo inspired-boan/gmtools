@@ -1,6 +1,6 @@
 import { marked } from "marked";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { CARD_SIZES, CARD_THEMES, type ComponentDef, type ComponentStyle } from "../types";
 
 /** gm-img:// 引用转为可访问 URL */
@@ -28,6 +28,8 @@ function MdHtml(md: string): { __html: string } {
  */
 export default function CardRenderer({
   components,
+  backComponents,
+  flippable,
   data,
   theme,
   size,
@@ -47,6 +49,10 @@ export default function CardRenderer({
   onBind?: (compId: string) => void;
   /** 平面模式：关闭 3D 倾斜与烫金（白板交互优先） */
   flat?: boolean;
+  /** 卡片背面组件（提供后显示翻面按钮） */
+  backComponents?: ComponentDef[];
+  /** 是否允许翻面 */
+  flippable?: boolean;
 }) {
   const t = CARD_THEMES[theme];
   const dim = CARD_SIZES[size];
@@ -239,26 +245,78 @@ export default function CardRenderer({
     if (foil) foil.style.opacity = "0";
   };
 
-  if (flat) {
+  // ---------- 双面翻面 ----------
+  const hasBack = flippable && !!backComponents?.length;
+  const [flipped, setFlipped] = useState(false);
+  const flipBtn = hasBack && (
+    <button
+      className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-canvas text-caption text-ink shadow-sm hover:border-primary hover:text-primary"
+      title="翻面"
+      onMouseDown={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        setFlipped((f) => !f);
+      }}
+    >
+      ⇄
+    </button>
+  );
+
+  const faceBody = (comps: ComponentDef[]) => (
+    <div
+      className="grid grid-cols-12 items-start gap-3 rounded-lg p-5 shadow-md"
+      style={{
+        width: dim.w,
+        minHeight: autoHeight ? 0 : dim.h,
+        background: t.bg,
+        color: t.ink,
+        border: `1.5px solid ${t.border}`,
+      }}
+    >
+      {comps.map(renderComp)}
+    </div>
+  );
+
+  // 双面：翻转容器（正/反两面 3D 翻转动画）
+  if (hasBack) {
     return (
-      <div
-        className="grid grid-cols-12 items-start gap-3 rounded-lg p-5 shadow-md"
-        style={{
-          width: dim.w,
-          minHeight: autoHeight ? 0 : dim.h,
-          background: t.bg,
-          color: t.ink,
-          border: `1.5px solid ${t.border}`,
-        }}
-      >
-        {components.map(renderComp)}
+      <div className="flip-scene self-start" style={{ width: dim.w }}>
+        <div className="flip-inner" style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
+          <div className="flip-face">
+            <div className="relative">
+              {flat ? (
+                faceBody(components)
+              ) : (
+                <div className="card-3d-scene" style={{ width: dim.w }}>
+                  <div
+                    ref={cardRef}
+                    className="card-3d relative"
+                    onMouseMove={handleMouseMove}
+                    onMouseLeave={handleMouseLeave}
+                  >
+                    {faceBody(components)}
+                    <div ref={foilRef} className="card-foil" />
+                  </div>
+                </div>
+              )}
+              {flipBtn}
+            </div>
+          </div>
+          <div className="flip-face flip-back">
+            <div className="relative">
+              {faceBody(backComponents!)}
+              {flipBtn}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className="card-3d-scene self-start" style={{ width: dim.w }}>
-      <div ref={cardRef} className="card-3d relative" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+  if (flat) {
+    return (
+      <div className="self-start" style={{ width: dim.w }}>
         <div
           className="grid grid-cols-12 items-start gap-3 rounded-lg p-5 shadow-md"
           style={{
@@ -271,6 +329,14 @@ export default function CardRenderer({
         >
           {components.map(renderComp)}
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card-3d-scene self-start" style={{ width: dim.w }}>
+      <div ref={cardRef} className="card-3d relative" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+        {faceBody(components)}
         {/* 烫金光泽层：跟随光标的金色泛光 + 斜向扫过条纹 */}
         <div ref={foilRef} className="card-foil" />
       </div>

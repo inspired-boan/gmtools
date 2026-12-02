@@ -101,6 +101,8 @@ function LibraryItemCard({
       {preview ? (
         <CardRenderer
           components={preview.tpl.components}
+          backComponents={preview.tpl.backComponents}
+          flippable
           data={preview.data}
           theme={preview.tpl.theme}
           size={preview.tpl.size}

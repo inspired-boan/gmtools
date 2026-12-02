@@ -26,6 +26,7 @@ pub struct TemplateDto {
     pub theme: String,
     pub auto_height: bool,
     pub components: serde_json::Value,
+    pub back_components: serde_json::Value,
 }
 
 #[derive(Serialize, Clone)]
@@ -37,7 +38,7 @@ pub struct NodeBrief {
 
 fn load_template(conn: &rusqlite::Connection, node_id: &str) -> Result<TemplateDto, String> {
     conn.query_row(
-        "SELECT rule_id, size, theme, components, auto_height FROM template WHERE node_id = ?1",
+        "SELECT rule_id, size, theme, components, auto_height, back_components FROM template WHERE node_id = ?1",
         params![node_id],
         |r| {
             Ok(TemplateDto {
@@ -47,6 +48,7 @@ fn load_template(conn: &rusqlite::Connection, node_id: &str) -> Result<TemplateD
                 theme: r.get(2)?,
                 auto_height: r.get::<_, i64>(4)? != 0,
                 components: serde_json::from_str(&r.get::<_, String>(3)?).unwrap_or_default(),
+                back_components: serde_json::from_str(&r.get::<_, String>(5)?).unwrap_or_default(),
             })
         },
     )
@@ -69,6 +71,7 @@ pub fn save_template(
     theme: String,
     auto_height: bool,
     components: serde_json::Value,
+    back_components: serde_json::Value,
 ) -> Result<usize, String> {
     if !SIZES.contains(&size.as_str()) {
         return Err(format!("未知卡片尺寸: {}", size));
@@ -76,18 +79,19 @@ pub fn save_template(
     if !THEMES.contains(&theme.as_str()) {
         return Err(format!("未知主题: {}", theme));
     }
-    if !components.is_array() {
+    if !components.is_array() || !back_components.is_array() {
         return Err("组件定义必须是数组".to_string());
     }
     let conn = state.0.lock().map_err(|e| e.to_string())?;
     conn.execute(
-        "UPDATE template SET size = ?2, theme = ?3, components = ?4, auto_height = ?5, updated_at = ?6 WHERE node_id = ?1",
+        "UPDATE template SET size = ?2, theme = ?3, components = ?4, auto_height = ?5, back_components = ?6, updated_at = ?7 WHERE node_id = ?1",
         params![
             node_id,
             size,
             theme,
             serde_json::to_string(&components).map_err(|e| e.to_string())?,
             auto_height as i64,
+            serde_json::to_string(&back_components).map_err(|e| e.to_string())?,
             now_ms()
         ],
     )

@@ -242,11 +242,13 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
               onChange={(e) => setValue(c.id, e.target.value)}
             >
               <option value="">（未选择）</option>
-              {(c.options ?? []).map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
+              {(c.options ?? [])
+                .filter((o) => o.trim())
+                .map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
             </select>
           </label>
         );
@@ -351,6 +353,17 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
           </div>
           <div className="flex-1 overflow-y-auto p-4">
             <div className="grid grid-cols-12 items-start gap-3">{tpl.components.map(renderField)}</div>
+            {tpl.backComponents.length > 0 && (
+              <>
+                <div className="my-4 flex items-center gap-2">
+                  <span className="text-caption text-muted-soft">— 卡片反面 —</span>
+                  <div className="h-px flex-1 bg-hairline" />
+                </div>
+                <div className="grid grid-cols-12 items-start gap-3">
+                  {tpl.backComponents.map(renderField)}
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -391,6 +404,8 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
         <div className="flex flex-1 justify-center overflow-y-auto bg-surface-soft p-6">
           <CardRenderer
             components={tpl.components}
+            backComponents={tpl.backComponents}
+            flippable
             data={card.data}
             theme={tpl.theme}
             size={tpl.size}

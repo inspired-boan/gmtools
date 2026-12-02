@@ -38,6 +38,25 @@ input[type="number"] {
   background: transparent;
 }
 
+/* 双面卡片翻转：两 face 叠放于同一网格格，高度取较大者 */
+.flip-scene {
+  perspective: 1400px;
+}
+.flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0.1, 0.2, 1);
+  will-change: transform;
+}
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
 /* 卡片 3D 场景：透视容器 + 倾斜层 + 烫金光泽层 */
 .card-3d-scene {
   perspective: 900px;

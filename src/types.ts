@@ -51,6 +51,7 @@ export interface TemplateDto {
   theme: CardThemeKey;
   autoHeight: boolean;
   components: ComponentDef[];
+  backComponents: ComponentDef[];
 }
 
 /** 卡片尺寸预设（px，设计基准，渲染时可缩放） */

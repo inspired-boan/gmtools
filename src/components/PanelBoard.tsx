@@ -382,6 +382,8 @@ export default function PanelBoard({ nodeId }: { nodeId: string }) {
                   {valid ? (
                     <CardRenderer
                       components={cached.tpl.components}
+                      backComponents={cached.tpl.backComponents}
+                      flippable
                       data={resolvedData}
                       theme={cached.tpl.theme}
                       size={cached.tpl.size}

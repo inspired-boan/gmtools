@@ -42,10 +42,20 @@ fn migrate(conn: &Connection) -> Result<(), String> {
     if version < 7 {
         v7(conn).map_err(|e| format!("迁移 v7 失败: {}", e))?;
     }
+    if version < 8 {
+        v8(conn).map_err(|e| format!("迁移 v8 失败: {}", e))?;
+    }
 
-    conn.pragma_update(None, "user_version", 7)
+    conn.pragma_update(None, "user_version", 8)
         .map_err(|e| e.to_string())?;
     Ok(())
+}
+
+/// v8：卡片模板背面（正反面卡片）
+fn v8(conn: &Connection) -> Result<(), rusqlite::Error> {
+    conn.execute_batch(
+        "ALTER TABLE template ADD COLUMN back_components TEXT NOT NULL DEFAULT '[]';",
+    )
 }
 
 /// v7：跑团面板（DESIGN.md §8.1）——白板摆位 + 共享变量（变量表结构先建，M14 实装）

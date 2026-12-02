@@ -149,7 +149,9 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
     theme: CardThemeKey;
     autoHeight: boolean;
     components: ComponentDef[];
+    backComponents: ComponentDef[];
   } | null>(null);
+  const [side, setSide] = useState<"front" | "back">("front");
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [usingCount, setUsingCount] = useState(0);
@@ -168,8 +170,15 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
           theme: CardThemeKey;
           autoHeight: boolean;
           components: ComponentDef[];
+          backComponents: ComponentDef[];
         }>("get_template", { nodeId });
-        setTpl({ size: t.size, theme: t.theme, autoHeight: t.autoHeight, components: t.components });
+        setTpl({
+          size: t.size,
+          theme: t.theme,
+          autoHeight: t.autoHeight,
+          components: t.components,
+          backComponents: t.backComponents,
+        });
         setUsingCount(await invoke<number>("count_cards_using", { templateNodeId: nodeId }));
       } catch (e) {
         setError(String(e));
@@ -188,6 +197,7 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
         theme: tpl.theme,
         autoHeight: tpl.autoHeight,
         components: tpl.components,
+        backComponents: tpl.backComponents,
       });
       setUsingCount(n);
       setSaveState("saved");
@@ -198,7 +208,13 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
   }, [tpl]);
 
   const mutate = (fn: (components: ComponentDef[]) => ComponentDef[]) => {
-    setTpl((t) => (t ? { ...t, components: fn(t.components) } : t));
+    setTpl((t) =>
+      t
+        ? side === "front"
+          ? { ...t, components: fn(t.components) }
+          : { ...t, backComponents: fn(t.backComponents) }
+        : t,
+    );
     pending.current = true;
     setSaveState("dirty");
     if (timer.current) window.clearTimeout(timer.current);
@@ -218,8 +234,10 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
   if (error) return <div className="p-6 text-body-sm text-error">{error}</div>;
   if (!tpl) return <div className="p-6 text-body-sm text-muted-soft">加载中…</div>;
 
-  const selected = selectedId ? findList(tpl.components, selectedId) : null;
+  const activeComponents = side === "front" ? tpl.components : tpl.backComponents;
+  const selected = selectedId ? findList(activeComponents, selectedId) : null;
   const selectedDef = selected ? selected.list[selected.index] : null;
+
 
   return (
     <div className="flex h-full flex-col">
@@ -273,6 +291,23 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
           />
           自动高度
         </label>
+        {/* 正反面编辑切换 */}
+        <div className="flex overflow-hidden rounded-md border border-hairline">
+          {(["front", "back"] as const).map((s) => (
+            <button
+              key={s}
+              className={`h-8 px-3 text-caption ${
+                side === s ? "bg-surface-cream-strong text-ink" : "text-muted hover:bg-surface-soft"
+              }`}
+              onClick={() => {
+                setSide(s);
+                setSelectedId(null);
+              }}
+            >
+              {s === "front" ? "正面" : `反面${tpl.backComponents.length ? "" : "（空）"}`}
+            </button>
+          ))}
+        </div>
         {usingCount > 0 && (
           <span className="rounded-pill bg-surface-card px-2.5 py-0.5 text-caption text-ink">
             已被 {usingCount} 张卡片使用
@@ -329,7 +364,7 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
             size={tpl.size}
             theme={tpl.theme}
             autoHeight={tpl.autoHeight}
-            components={tpl.components}
+            components={activeComponents}
             selectedId={selectedId}
             onSelect={setSelectedId}
             onMove={(dragId, targetId, zone) =>
@@ -610,11 +645,11 @@ function PropsPanel({ def, onChange }: { def: ComponentDef; onChange: (patch: Pa
 
       {def.type === "dropdown" && (
         <div>
-          <label className={label}>选项（每行一个）</label>
+          <label className={label}>选项（每行一个，空行自动忽略）</label>
           <textarea
             className="h-24 w-full rounded-sm border border-hairline bg-canvas px-2 py-1 text-body-sm text-ink focus:border-primary focus:outline-none"
             value={(def.options ?? []).join("\n")}
-            onChange={(e) => onChange({ options: e.target.value.split("\n").filter((s) => s.trim()) })}
+            onChange={(e) => onChange({ options: e.target.value.split("\n") })}
           />
         </div>
       )}
