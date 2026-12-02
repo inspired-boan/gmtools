@@ -46,6 +46,9 @@ function newComponent(type: ComponentType): ComponentDef {
       return { ...base, label: "分组", span: 12, children: [] };
     case "style":
       return { ...base, label: "风格区块", span: 12 };
+    case "derived":
+      // 派生值不通过组件库创建（由剧本导入等场景生成），兜底返回空文本组件
+      return { ...base, label: "文本", placeholder: "填写内容" };
   }
 }
 

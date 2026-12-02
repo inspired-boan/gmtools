@@ -11,7 +11,15 @@ export type ColType = "text" | "markdown";
 
 // ---------- v2 卡片/模板 ----------
 
-export type ComponentType = "text" | "markdown" | "number" | "dropdown" | "image" | "group" | "style";
+export type ComponentType =
+  | "text"
+  | "markdown"
+  | "number"
+  | "dropdown"
+  | "image"
+  | "group"
+  | "style"
+  | "derived";
 
 export interface ComponentStyle {
   color?: string;
@@ -29,6 +37,8 @@ export interface ComponentDef {
   options?: string[]; // dropdown 专用
   children?: ComponentDef[]; // group 专用（一层）
   style?: ComponentStyle;
+  /** derived 专用：统计 sources 中数值 >= threshold 的数量 */
+  derive?: { sources: string[]; threshold: number };
 }
 
 export type CardSize = "npc" | "item" | "art" | "wide";

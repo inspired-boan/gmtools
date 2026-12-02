@@ -31,23 +31,22 @@ def cells_of(ws):
 
 
 def parse_character(path):
-    """角色卡：基础信息 + 属性等级(◉计数) + 特殊能力 + 物品 + 亲朋/宿敌"""
+    """角色卡：基础信息 + 行动等级(◉计数) + 特殊能力 + 物品 + 亲朋/宿敌"""
     ws = openpyxl.load_workbook(path)["角色卡"]
     rows = cells_of(ws)
     name = rows.get(2, {}).get("AF", "")
     desc = rows.get(4, {}).get("AK", "")
-    # 属性行号固定（官方表格布局一致）：行号 → 默认名
+    # 行动行号固定（官方表格布局一致）；洞察/勇猛/决心为派生属性（= 下属行动 ≥1 的数量），xlsx 中是公式格
     ATTR_ROWS = {
-        9: "洞察", 10: "狩猎", 11: "研究", 12: "审视", 13: "操作",
-        15: "勇猛", 16: "灵巧", 17: "潜行", 18: "斗殴", 19: "破坏",
-        21: "决心", 22: "同调", 23: "命令", 24: "交结", 25: "动摇",
+        10: "狩猎", 11: "研究", 12: "审视", 13: "操作",
+        16: "灵巧", 17: "潜行", 18: "斗殴", 19: "破坏",
+        22: "同调", 23: "命令", 24: "交结", 25: "动摇",
     }
-    attrs = []
+    actions = {}
     for r, fallback in ATTR_ROWS.items():
         row = rows.get(r, {})
-        label = row.get("S", fallback) or fallback
         rank = sum(1 for col in ("U", "W", "Y", "AA") if row.get(col) == "◉")
-        attrs.append((label, rank))
+        actions[r] = rank
     abilities = []
     for r in sorted(rows):
         row = rows[r]
@@ -62,7 +61,7 @@ def parse_character(path):
     allies = [rows[r]["AZ"] for r in sorted(rows) if "AZ" in rows[r] and rows[r]["AZ"] not in GLYPHS]
     rivals = [rows[r]["BU"] for r in sorted(rows) if "BU" in rows[r] and rows[r]["BU"] not in GLYPHS]
     return {
-        "name": name, "desc": desc, "attrs": attrs, "abilities": abilities,
+        "name": name, "desc": desc, "actions": actions, "abilities": abilities,
         "items": items, "allies": allies, "rivals": rivals,
     }
 
@@ -104,6 +103,9 @@ def char_components(p):
         c.update(kw)
         return c
 
+    def wrap(cid, label, kids):
+        return {"id": cid, "type": "group", "label": label, "span": 12, "children": kids}
+
     g1 = [
         comp("name", "text", "姓名", 4, default=p["name"] or "", required=True),
         comp("nick", "text", "绰号", 4),
@@ -113,10 +115,21 @@ def char_components(p):
         comp("look", "markdown", "外貌", 12),
         comp("viceDetail", "markdown", "恶欲详情/满足者", 12),
     ]
-    g2 = [
-        comp(f"at{i}", "number", n, 3, default=rank)
-        for i, (n, rank) in enumerate(p["attrs"])
+    # 三大属性组：等级为派生值（下属行动 ≥1 的数量自动计算），不占数据
+    ACTION_GROUPS = [
+        ("insight", "洞察", [("at1", "狩猎", 10), ("at2", "研究", 11), ("at3", "审视", 12), ("at4", "操作", 13)]),
+        ("prowess", "勇猛", [("at6", "灵巧", 16), ("at7", "潜行", 17), ("at8", "斗殴", 18), ("at9", "破坏", 19)]),
+        ("resolve", "决心", [("at11", "同调", 22), ("at12", "命令", 23), ("at13", "交结", 24), ("at14", "动摇", 25)]),
     ]
+    g2 = []
+    for gid, glabel, acts in ACTION_GROUPS:
+        kids = [
+            comp(f"rank_{gid}", "derived", "等级", 3,
+                 derive={"sources": [a[0] for a in acts], "threshold": 1}),
+        ]
+        for aid, aname, arow in acts:
+            kids.append(comp(aid, "number", aname, 2, default=p["actions"].get(arow, 0)))
+        g2.append(wrap(gid, glabel, kids))
     g3 = [
         comp("stress", "number", "压力", 3, default=0),
         comp("harm", "number", "伤害", 3, default=0),
@@ -142,9 +155,6 @@ def char_components(p):
         comp("allies", "markdown", "亲朋", 6, default="\n".join(p["allies"]) or "（空）"),
         comp("rivals", "markdown", "宿敌", 6, default="\n".join(p["rivals"]) or "（空）"),
     ]
-
-    def wrap(cid, label, kids):
-        return {"id": cid, "type": "group", "label": label, "span": 12, "children": kids}
 
     return [
         wrap("basic", "基本信息", g1),

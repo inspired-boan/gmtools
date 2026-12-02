@@ -90,6 +90,21 @@ export default function CardRenderer({
             {c.label}
           </div>
         );
+      case "derived": {
+        const threshold = c.derive?.threshold ?? 1;
+        const sources = c.derive?.sources ?? [];
+        const rank = sources.filter((id) => (Number(data[id]) || 0) >= threshold).length;
+        return (
+          <div key={c.id} style={{ gridColumn: `span ${c.span}` }}>
+            <p className="mb-0.5 text-caption" style={{ color: t.muted }}>
+              {c.label}
+            </p>
+            <p className="text-display-sm" style={{ color: t.accent }}>
+              {rank}
+            </p>
+          </div>
+        );
+      }
       case "image":
         return (
           <div key={c.id} style={{ gridColumn: `span ${c.span}` }}>

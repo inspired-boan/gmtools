@@ -284,6 +284,21 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
           </div>
         );
       }
+      case "derived": {
+        const threshold = c.derive?.threshold ?? 1;
+        const sources = c.derive?.sources ?? [];
+        const rank = sources.filter((id) => (Number(card.data[id]) || 0) >= threshold).length;
+        return (
+          <div key={c.id} style={{ gridColumn: `span ${c.span}` }}>
+            <span className="mb-1 block text-caption text-muted-soft" title="自动计算：该属性下行动数值 ≥1 的数量">
+              {c.label}（自动）
+            </span>
+            <div className="flex h-9 items-center rounded-md border border-hairline bg-surface-soft px-3">
+              <span className="text-title-md text-primary">{rank}</span>
+            </div>
+          </div>
+        );
+      }
       case "group":
         return (
           <fieldset
