@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 数字输入框去掉上下调整箭头（数值用 ± 按钮或直接输入） */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* 滚动条：奶油色调细条，悬停珊瑚 */
 * {
   scrollbar-width: thin;

@@ -39,6 +39,7 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
   const [saveState, setSaveState] = useState<"saved" | "dirty">("saved");
   const [formHidden, setFormHidden] = useState(false);
   const [collectOpen, setCollectOpen] = useState(false);
+  const [effectOn, setEffectOn] = useState(true); // 悬停 3D/烫金开关（按卡片记忆）
   const timer = useRef<number | null>(null);
   const pending = useRef(false);
   const stateRef = useRef<CardData | null>(null);
@@ -78,6 +79,12 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
           }
         } else {
           setTemplates(await invoke<NodeBrief[]>("list_templates_for", { nodeId }));
+        }
+        try {
+          const saved = await invoke<string | null>("get_setting", { key: `cardeffect:${nodeId}` });
+          if (saved !== null) setEffectOn(saved === "1");
+        } catch {
+          /* 默认开 */
         }
         setLoaded(true);
       } catch (e) {
@@ -362,8 +369,23 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
           ) : (
             <p className="text-title-sm text-ink">预览</p>
           )}
+          <button
+            className={`ml-3 h-7 rounded-md px-2 text-caption ${
+              effectOn ? "bg-surface-cream-strong text-ink" : "border border-hairline text-muted hover:bg-surface-soft"
+            }`}
+            title="开关卡片悬停 3D/烫金效果"
+            onClick={() => {
+              const next = !effectOn;
+              setEffectOn(next);
+              void invoke("set_setting", { key: `cardeffect:${nodeId}`, value: next ? "1" : "0" }).catch(
+                () => {},
+              );
+            }}
+          >
+            ✨ 动效
+          </button>
           <span className="ml-3 text-caption text-muted-soft">
-            {CARD_THEMES[tpl.theme].name} · {CARD_SIZES[tpl.size].name} · 悬停卡片查看 3D 烫金效果
+            {CARD_THEMES[tpl.theme].name} · {CARD_SIZES[tpl.size].name}
           </span>
         </div>
         <div className="flex flex-1 justify-center overflow-y-auto bg-surface-soft p-6">
@@ -373,6 +395,7 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
             theme={tpl.theme}
             size={tpl.size}
             autoHeight={tpl.autoHeight}
+            flat={!effectOn}
           />
         </div>
       </div>

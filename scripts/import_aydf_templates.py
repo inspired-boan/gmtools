@@ -106,14 +106,19 @@ def char_components(p):
     def wrap(cid, label, kids):
         return {"id": cid, "type": "group", "label": label, "span": 12, "children": kids}
 
+    ORIGINS = ["阿克洛斯", "斯科夫兰", "赛维洛斯", "泰彻洛斯", "伊鲁维亚", "匕首群岛"]
+    VICES = ["狂信", "赌博", "奢侈", "义务", "享乐", "麻木", "怪诞"]
+    BACKGROUNDS = ["知识分子", "劳工", "执法者", "生意人", "军队", "贵族", "黑社会"]
     g1 = [
         comp("name", "text", "姓名", 4, default=p["name"] or "", required=True),
         comp("nick", "text", "绰号", 4),
-        comp("origin", "text", "出身", 4),
-        comp("faction", "text", "集团", 6),
-        comp("vice", "text", "恶欲", 6),
+        comp("origin", "dropdown", "出身", 4, options=ORIGINS),
+        comp("faction", "text", "集团", 4),
+        comp("vice", "dropdown", "恶欲", 4, options=VICES),
+        comp("background", "dropdown", "经历", 4, options=BACKGROUNDS),
         comp("look", "markdown", "外貌", 12),
         comp("viceDetail", "markdown", "恶欲详情/满足者", 12),
+        comp("bgDetail", "markdown", "经历描述", 12),
     ]
     # 三大属性组：等级为派生值（下属行动 ≥1 的数量自动计算），不占数据
     ACTION_GROUPS = [
