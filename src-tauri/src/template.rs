@@ -12,7 +12,7 @@ fn now_ms() -> i64 {
         .as_millis() as i64
 }
 
-const SIZES: [&str; 3] = ["npc", "item", "art"];
+const SIZES: [&str; 4] = ["npc", "item", "art", "wide"];
 const THEMES: [&str; 5] = ["cream", "dark", "coral", "forest", "parchment"];
 
 // ---------- DTO ----------

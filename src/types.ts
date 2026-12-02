@@ -31,7 +31,7 @@ export interface ComponentDef {
   style?: ComponentStyle;
 }
 
-export type CardSize = "npc" | "item" | "art";
+export type CardSize = "npc" | "item" | "art" | "wide";
 export type CardThemeKey = "cream" | "dark" | "coral" | "forest" | "parchment";
 
 export interface TemplateDto {
@@ -48,6 +48,7 @@ export const CARD_SIZES: Record<CardSize, { w: number; h: number; name: string }
   npc: { w: 420, h: 595, name: "NPC 竖卡" },
   item: { w: 595, h: 420, name: "物品横卡" },
   art: { w: 760, h: 570, name: "全宽立绘" },
+  wide: { w: 960, h: 540, name: "宽屏 16:9" },
 };
 
 /** 主题预设 → 卡片渲染 CSS 变量（取自 DESIGN-claude.md 色板） */
