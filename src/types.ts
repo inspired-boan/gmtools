@@ -19,7 +19,8 @@ export type ComponentType =
   | "image"
   | "group"
   | "style"
-  | "derived";
+  | "derived"
+  | "clock";
 
 export interface ComponentStyle {
   color?: string;
@@ -46,6 +47,8 @@ export interface ComponentDef {
   display?: "number" | "circle" | "triangle" | "square";
   /** number 专用：展现形式阈值 A——max > A 时回退为数字框（默认 10） */
   glyphMax?: number;
+  /** clock 专用：时钟分段数（圆分几份，2~24） */
+  segments?: number;
 }
 
 export type CardSize = "npc" | "item" | "art" | "wide";

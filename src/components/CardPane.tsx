@@ -7,7 +7,7 @@ import {
   type ComponentDef,
   type TemplateDto,
 } from "../types";
-import CardRenderer, { GlyphTrack } from "./CardRenderer";
+import CardRenderer, { ClockFace, GlyphTrack } from "./CardRenderer";
 import { useTree } from "../store";
 
 interface NodeBrief {
@@ -334,6 +334,28 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
             <div className="flex h-9 items-center rounded-md border border-hairline bg-surface-soft px-3">
               <span className="text-title-md text-primary">{rank}</span>
             </div>
+          </div>
+        );
+      }
+      case "clock": {
+        const segs = c.segments ?? 6;
+        const cur = Math.max(0, Math.min(segs, Number(card.data[c.id]) || 0));
+        return (
+          <div key={c.id} className="flex flex-col items-center" style={{ gridColumn: `span ${c.span}` }}>
+            <span className="mb-1 text-caption text-muted-soft">
+              {c.label} {star}（{cur}/{segs}）
+            </span>
+            <ClockFace
+              segments={segs}
+              value={cur}
+              accent="#cc785c"
+              muted="#e6dfd8"
+              size={88}
+              onClick={(i) => {
+                const target = i + 1;
+                setValue(c.id, target !== cur ? target : i);
+              }}
+            />
           </div>
         );
       }

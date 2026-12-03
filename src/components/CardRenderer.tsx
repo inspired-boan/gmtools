@@ -22,6 +22,58 @@ function MdHtml(md: string): { __html: string } {
   return { __html: marked.parse(md, { async: false }) as string };
 }
 
+/** 时钟盘：圆分 segments 份的扇形轨道，value 为已填充份数；onClick(i) 可点选 */
+export function ClockFace({
+  segments,
+  value,
+  accent,
+  muted,
+  size = 72,
+  onClick,
+}: {
+  segments: number;
+  value: number;
+  accent: string;
+  muted: string;
+  size?: number;
+  onClick?: (index: number) => void;
+}) {
+  const n = Math.max(2, Math.min(24, segments));
+  const v = Math.max(0, Math.min(n, value));
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = size / 2 - 2;
+  const paths = [];
+  for (let i = 0; i < n; i++) {
+    const a0 = (i * 360) / n - 90;
+    const a1 = ((i + 1) * 360) / n - 90;
+    const rad = (a: number) => [
+      cx + r * Math.cos((a * Math.PI) / 180),
+      cy + r * Math.sin((a * Math.PI) / 180),
+    ];
+    const [x1, y1] = rad(a0);
+    const [x2, y2] = rad(a1);
+    const large = a1 - a0 > 180 ? 1 : 0;
+    const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+    paths.push(
+      <path
+        key={i}
+        d={d}
+        fill={i < v ? accent : "transparent"}
+        stroke={muted}
+        strokeWidth={1}
+        className={onClick ? "cursor-pointer transition-opacity hover:opacity-70" : ""}
+        onClick={onClick ? () => onClick(i) : undefined}
+      />,
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {paths}
+    </svg>
+  );
+}
+
 /** 数值形状轨道：圆圈/三角/方块，filled 个填充；onClick 提供则可点击（i 从 0 起） */
 export function GlyphTrack({
   count,
@@ -203,6 +255,51 @@ export default function CardRenderer({
             )}
           </div>
         );
+      case "clock": {
+        const segs = c.segments ?? 6;
+        const cur = Math.max(0, Math.min(segs, Number(data[c.id]) || 0));
+        return (
+          <div
+            key={c.id}
+            className="group/field relative flex flex-col items-center"
+            style={{ gridColumn: `span ${c.span}` }}
+          >
+            {c.label && (
+              <p className="mb-1 text-caption" style={{ color: t.muted }}>
+                {c.label}
+              </p>
+            )}
+            <ClockFace
+              segments={segs}
+              value={cur}
+              accent={t.accent}
+              muted={t.border}
+              onClick={
+                onBump
+                  ? (i) => {
+                      const target = i + 1;
+                      if (target !== cur) onBump(c.id, target - cur);
+                    }
+                  : undefined
+              }
+            />
+            {onBind && (
+              <button
+                className="absolute right-0 top-0 hidden rounded-xs px-1 text-[11px] group-hover/field:block"
+                style={{ color: t.muted }}
+                title="绑定面板变量"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onBind(c.id);
+                }}
+                onDoubleClick={(e) => e.stopPropagation()}
+              >
+                ⛓
+              </button>
+            )}
+          </div>
+        );
+      }
       default: {
         // text / number / dropdown
         const numMin = c.min ?? 0;

@@ -336,6 +336,11 @@ fn clamp_to_range(conn: &rusqlite::Connection, card_node_id: &str, comp_id: &str
         Err(_) => return new,
     };
     if let Some(c) = find_comp(&root, comp_id) {
+        if c.get("type").and_then(|x| x.as_str()) == Some("clock") {
+            // 时钟：值域 [0, segments]
+            let max = c.get("segments").and_then(|x| x.as_f64()).unwrap_or(6.0);
+            return new.max(0.0).min(max);
+        }
         let min = c.get("min").and_then(|x| x.as_f64()).unwrap_or(f64::NEG_INFINITY);
         let max = c.get("max").and_then(|x| x.as_f64()).unwrap_or(f64::INFINITY);
         return new.max(min).min(max);

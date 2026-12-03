@@ -42,6 +42,8 @@ function newComponent(type: ComponentType): ComponentDef {
       return { ...base, label: "状态", options: ["选项一", "选项二"], default: "选项一" };
     case "image":
       return { ...base, label: "图片", span: 12 };
+    case "clock":
+      return { ...base, label: "时钟", span: 3, segments: 6, default: 0 };
     case "group":
       return { ...base, label: "分组", span: 12, children: [] };
     case "style":
@@ -139,6 +141,7 @@ const PALETTE: { type: ComponentType; name: string }[] = [
   { type: "number", name: "数字输入" },
   { type: "dropdown", name: "下拉框" },
   { type: "image", name: "图片" },
+  { type: "clock", name: "时钟" },
   { type: "group", name: "分组容器" },
   { type: "style", name: "风格区块" },
 ];
@@ -237,6 +240,28 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
   const activeComponents = side === "front" ? tpl.components : tpl.backComponents;
   const selected = selectedId ? findList(activeComponents, selectedId) : null;
   const selectedDef = selected ? selected.list[selected.index] : null;
+
+  // 数值组件参数复制：枚举除自身外的全部数值组件
+  const numberSiblings: { id: string; label: string }[] = [];
+  const walkNums = (list: ComponentDef[]) => {
+    for (const c of list) {
+      if (c.type === "number" && c.id !== selectedId)
+        numberSiblings.push({ id: c.id, label: c.label || "（数值）" });
+      if (c.children) walkNums(c.children);
+    }
+  };
+  walkNums(activeComponents);
+  const copyParamsTo = (targets: string[]) => {
+    if (!selectedDef) return;
+    const patch: Partial<ComponentDef> = { ...selectedDef };
+    delete (patch as Record<string, unknown>).id;
+    delete (patch as Record<string, unknown>).label;
+    mutate((l) => {
+      let next = l;
+      for (const tid of targets) next = rebuildUpdate(next, tid, patch);
+      return next;
+    });
+  };
 
 
   return (
@@ -383,6 +408,8 @@ export default function TemplateEditor({ nodeId }: { nodeId: string }) {
             <PropsPanel
               def={selectedDef}
               onChange={(patch) => mutate((l) => rebuildUpdate(l, selectedDef.id, patch))}
+              numberSiblings={numberSiblings}
+              onCopyParams={copyParamsTo}
             />
           ) : (
             <p className="text-caption text-muted">选中画布上的组件以编辑属性</p>
@@ -604,10 +631,29 @@ function CompList({
 
 // ---------- 属性面板 ----------
 
-function PropsPanel({ def, onChange }: { def: ComponentDef; onChange: (patch: Partial<ComponentDef>) => void }) {
+function PropsPanel({
+  def,
+  onChange,
+  numberSiblings,
+  onCopyParams,
+}: {
+  def: ComponentDef;
+  onChange: (patch: Partial<ComponentDef>) => void;
+  numberSiblings?: { id: string; label: string }[];
+  onCopyParams?: (targetIds: string[]) => void;
+}) {
   const label = "mb-1 block text-caption text-muted-soft";
   const input =
     "h-8 w-full rounded-sm border border-hairline bg-canvas px-2 text-body-sm text-ink focus:border-primary focus:outline-none";
+  const [showCopy, setShowCopy] = useState(false);
+  const [copyTargets, setCopyTargets] = useState<string[]>([]);
+
+  // 切换选中组件时重置复制面板
+  useEffect(() => {
+    setShowCopy(false);
+    setCopyTargets([]);
+  }, [def.id]);
+
   return (
     <div className="space-y-3">
       <p className="text-title-sm text-ink">
@@ -691,6 +737,24 @@ function PropsPanel({ def, onChange }: { def: ComponentDef; onChange: (patch: Pa
         </>
       )}
 
+      {def.type === "clock" && (
+        <div>
+          <label className={label} title="把圆分成几份（2~24）">
+            分段数
+          </label>
+          <input
+            type="number"
+            min={2}
+            max={24}
+            className={input}
+            value={def.segments ?? 6}
+            onChange={(e) =>
+              onChange({ segments: Math.max(2, Math.min(24, Number(e.target.value) || 6)) })
+            }
+          />
+        </div>
+      )}
+
       {def.type === "dropdown" && (
         <div>
           <label className={label}>选项（每行一个，空行自动忽略）</label>
@@ -748,6 +812,48 @@ function PropsPanel({ def, onChange }: { def: ComponentDef; onChange: (patch: Pa
           </select>
         </div>
       </div>
+
+      {/* 复制参数到其他数值组件（除标签外的全部参数） */}
+      {def.type === "number" && !!numberSiblings?.length && onCopyParams && (
+        <div className="border-t border-hairline-soft pt-3">
+          <button
+            className="h-8 w-full rounded-sm border border-hairline text-caption text-ink hover:border-primary hover:text-primary"
+            onClick={() => setShowCopy((v) => !v)}
+          >
+            {showCopy ? "收起复制面板" : "复制参数到其他数值组件…"}
+          </button>
+          {showCopy && (
+            <div className="mt-2 space-y-1">
+              {numberSiblings.map((s) => (
+                <label key={s.id} className="flex items-center gap-2 text-caption text-ink">
+                  <input
+                    type="checkbox"
+                    checked={copyTargets.includes(s.id)}
+                    onChange={(e) =>
+                      setCopyTargets((t) =>
+                        e.target.checked ? [...t, s.id] : t.filter((x) => x !== s.id),
+                      )
+                    }
+                  />
+                  <span className="truncate">{s.label}</span>
+                </label>
+              ))}
+              <button
+                disabled={!copyTargets.length}
+                className="mt-1 h-8 w-full rounded-sm bg-primary text-caption text-on-primary hover:bg-primary-active disabled:opacity-40"
+                onClick={() => {
+                  onCopyParams(copyTargets);
+                  setCopyTargets([]);
+                  setShowCopy(false);
+                }}
+              >
+                应用复制（{copyTargets.length} 个）
+              </button>
+              <p className="text-[11px] text-muted-soft">除「标签」外的全部参数（含默认值/范围/展现形式）都会覆盖到目标组件。</p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

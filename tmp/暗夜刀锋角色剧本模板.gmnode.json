@@ -1,0 +1,386 @@
+{
+  "format": "gmtools-node",
+  "version": 1,
+  "exported_at": "1796276917Z",
+  "tree": {
+    "id": "b32e1e08-3336-4594-90c2-898d2865134d",
+    "parentId": null,
+    "nodeType": "template",
+    "name": "暗夜刀锋角色剧本模板",
+    "sortOrder": 1000.0,
+    "note": null,
+    "cols": [],
+    "rows": [],
+    "cells": [],
+    "children": [],
+    "template": {
+      "ruleId": "fc9483b9-1c53-44bf-931f-1a3aa980a619",
+      "size": "npc",
+      "theme": "cream",
+      "components": [
+        {
+          "id": "c_dbhxez",
+          "label": "基本信息",
+          "span": 12,
+          "type": "style"
+        },
+        {
+          "id": "c_3vq4zx",
+          "label": "集团",
+          "placeholder": "填写内容",
+          "span": 12,
+          "style": {
+            "color": "#5e5ccc"
+          },
+          "type": "text"
+        },
+        {
+          "id": "c_nh62n8",
+          "label": "姓名",
+          "placeholder": "填写内容",
+          "required": false,
+          "span": 6,
+          "type": "text"
+        },
+        {
+          "id": "c_2pdh3u",
+          "label": "绰号",
+          "placeholder": "填写内容",
+          "span": 6,
+          "type": "text"
+        },
+        {
+          "id": "c_2a9dd4",
+          "label": "外貌",
+          "span": 12,
+          "type": "markdown"
+        },
+        {
+          "default": "选项一",
+          "id": "c_k3995r",
+          "label": "出身",
+          "options": [
+            "阿克洛斯",
+            "伊鲁维亚"
+          ],
+          "span": 6,
+          "type": "dropdown"
+        },
+        {
+          "id": "c_72r588",
+          "label": "出身描述",
+          "span": 6,
+          "type": "markdown"
+        },
+        {
+          "default": "选项一",
+          "id": "c_dtxzba",
+          "label": "经历",
+          "options": [
+            "知识分子"
+          ],
+          "span": 6,
+          "type": "dropdown"
+        },
+        {
+          "id": "c_hqohs3",
+          "label": "经历描述",
+          "span": 6,
+          "type": "markdown"
+        },
+        {
+          "id": "c_sp1xcp",
+          "label": "属性",
+          "span": 12,
+          "type": "style"
+        },
+        {
+          "children": [
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_m9z9a4",
+              "label": "狩猎",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_q2jwy5",
+              "label": "研究",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_4e54k3",
+              "label": "审视",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_p9y7xk",
+              "label": "操作",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "square",
+              "glyphMax": 8,
+              "id": "c_9oc22z",
+              "label": "经验",
+              "max": 8,
+              "span": 12,
+              "type": "number"
+            }
+          ],
+          "id": "c_2deazr",
+          "label": "洞察",
+          "span": 12,
+          "style": {
+            "color": "#5c78cc"
+          },
+          "type": "group"
+        },
+        {
+          "children": [
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_vqlocb",
+              "label": "灵巧",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_fibh7a",
+              "label": "潜行",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_gjafqx",
+              "label": "斗殴",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_ho83k5",
+              "label": "破坏",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "square",
+              "glyphMax": 8,
+              "id": "c_2n6wth",
+              "label": "经验",
+              "max": 8,
+              "span": 12,
+              "type": "number"
+            }
+          ],
+          "id": "c_tsuevs",
+          "label": "勇猛",
+          "span": 12,
+          "type": "group"
+        },
+        {
+          "children": [
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_ehmnui",
+              "label": "同调",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_sxz9t9",
+              "label": "命令",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_6cjcpv",
+              "label": "交结",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 4,
+              "id": "c_88a9wz",
+              "label": "动摇",
+              "max": 4,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "display": "square",
+              "glyphMax": 8,
+              "id": "c_d08hvs",
+              "label": "经验",
+              "max": 8,
+              "span": 12,
+              "type": "number"
+            }
+          ],
+          "id": "c_1bjylk",
+          "label": "决心",
+          "span": 12,
+          "type": "group"
+        }
+      ],
+      "autoHeight": true,
+      "backComponents": [
+        {
+          "id": "c_kn2gv8",
+          "label": "补充",
+          "span": 12,
+          "type": "style"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 9,
+          "id": "c_4tj6e7",
+          "label": "压力",
+          "max": 9,
+          "min": 0,
+          "span": 6,
+          "type": "number"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 3,
+          "id": "c_2pxllb",
+          "label": "额外压力",
+          "max": 3,
+          "min": 0,
+          "span": 6,
+          "type": "number"
+        },
+        {
+          "children": [
+            {
+              "id": "c_ye80cy",
+              "label": "1级伤害[数量2][减弱效果]",
+              "span": 12,
+              "type": "markdown"
+            },
+            {
+              "id": "c_us9q20",
+              "label": "2级伤害[数量2][-1D6]",
+              "span": 12,
+              "type": "markdown"
+            },
+            {
+              "id": "c_z22rx4",
+              "label": "3级伤害[数量1][需要帮助]",
+              "span": 12,
+              "type": "markdown"
+            },
+            {
+              "default": 0,
+              "display": "circle",
+              "glyphMax": 3,
+              "id": "c_p45ni8",
+              "label": "护甲使用[护甲][重甲][特殊]",
+              "max": 3,
+              "min": 0,
+              "span": 6,
+              "type": "number"
+            },
+            {
+              "default": 0,
+              "id": "c_5use67",
+              "label": "治疗",
+              "segments": 4,
+              "span": 6,
+              "type": "clock"
+            }
+          ],
+          "id": "c_mnwhfy",
+          "label": "伤害",
+          "span": 12,
+          "type": "group"
+        },
+        {
+          "id": "c_keyxli",
+          "label": "亲朋",
+          "span": 12,
+          "type": "markdown"
+        },
+        {
+          "id": "c_8cr5ut",
+          "label": "宿敌",
+          "span": 12,
+          "type": "markdown"
+        },
+        {
+          "default": 0,
+          "display": "square",
+          "glyphMax": 8,
+          "id": "c_zdkyeu",
+          "label": "剧本经验",
+          "max": 8,
+          "min": 0,
+          "span": 12,
+          "type": "number"
+        },
+        {
+          "id": "c_106t2z",
+          "label": "特殊能力",
+          "span": 12,
+          "type": "markdown"
+        }
+      ]
+    },
+    "card": null,
+    "cardView": null,
+    "panel": null
+  },
+  "images": {}
+}
