@@ -39,6 +39,13 @@ export interface ComponentDef {
   style?: ComponentStyle;
   /** derived 专用：统计 sources 中数值 >= threshold 的数量 */
   derive?: { sources: string[]; threshold: number };
+  /** number 专用：最小/最大值（默认 0 / 1000） */
+  min?: number;
+  max?: number;
+  /** number 专用：展现形式（默认 number 数字框） */
+  display?: "number" | "circle" | "triangle" | "square";
+  /** number 专用：展现形式阈值 A——max > A 时回退为数字框（默认 10） */
+  glyphMax?: number;
 }
 
 export type CardSize = "npc" | "item" | "art" | "wide";

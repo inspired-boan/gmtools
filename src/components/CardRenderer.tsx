@@ -22,6 +22,52 @@ function MdHtml(md: string): { __html: string } {
   return { __html: marked.parse(md, { async: false }) as string };
 }
 
+/** 数值形状轨道：圆圈/三角/方块，filled 个填充；onClick 提供则可点击（i 从 0 起） */
+export function GlyphTrack({
+  count,
+  filled,
+  shape,
+  accent,
+  onClick,
+  size = 16,
+}: {
+  count: number;
+  filled: number;
+  shape: "circle" | "triangle" | "square";
+  accent: string;
+  onClick?: (index: number) => void;
+  size?: number;
+}) {
+  const shapeCss: React.CSSProperties =
+    shape === "circle"
+      ? { borderRadius: "9999px" }
+      : shape === "square"
+        ? { borderRadius: "2px" }
+        : { clipPath: "polygon(50% 0%, 0% 100%, 100% 100%)" };
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {Array.from({ length: Math.max(0, count) }).map((_, i) => {
+        const on = i < filled;
+        return (
+          <div
+            key={i}
+            className={onClick ? "cursor-pointer transition-transform hover:scale-110" : ""}
+            style={{
+              width: size,
+              height: size,
+              background: on ? accent : "transparent",
+              border: `1.5px solid ${accent}`,
+              ...shapeCss,
+            }}
+            onClick={onClick ? () => onClick(i) : undefined}
+            title={onClick ? `设为 ${i + 1}` : undefined}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * 卡片渲染器（view 模式）：模板组件 + 数据 → 卡片。
  * 供卡片节点预览与表格卡片墙复用。
@@ -157,8 +203,14 @@ export default function CardRenderer({
             )}
           </div>
         );
-      default:
+      default: {
         // text / number / dropdown
+        const numMin = c.min ?? 0;
+        const numMax = c.max ?? 1000;
+        const disp = c.display ?? "number";
+        const useGlyph =
+          c.type === "number" && disp !== "number" && numMax <= (c.glyphMax ?? 10);
+        const numeric = c.type === "number" || /^-?\d+(\.\d+)?$/.test(v);
         return (
           <div key={c.id} className="group/field relative" style={{ gridColumn: `span ${c.span}` }}>
             {c.label && (
@@ -166,9 +218,27 @@ export default function CardRenderer({
                 {c.label}
               </p>
             )}
-            <p className="text-body-sm" style={{ color: t.ink, ...vStyle }}>
-              {v || (c.required ? "（未填写）" : "—")}
-            </p>
+            {useGlyph ? (
+              <GlyphTrack
+                count={numMax - numMin}
+                filled={Math.max(0, Math.min(numMax - numMin, (Number(data[c.id]) || numMin) - numMin))}
+                shape={disp as "circle" | "triangle" | "square"}
+                accent={t.accent}
+                onClick={
+                  onBump
+                    ? (i) => {
+                        const cur = Number(data[c.id]) || numMin;
+                        const target = numMin + i + 1;
+                        if (target !== cur) onBump(c.id, target - cur);
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <p className="text-body-sm" style={{ color: t.ink, ...vStyle }}>
+                {v || (c.required ? "（未填写）" : "—")}
+              </p>
+            )}
             {onBind && (
               <button
                 className="absolute right-0 top-0 hidden rounded-xs px-1 text-[11px] group-hover/field:block"
@@ -183,7 +253,7 @@ export default function CardRenderer({
                 ⛓
               </button>
             )}
-            {onBump && (c.type === "number" || /^-?\d+(\.\d+)?$/.test(v)) && (
+            {onBump && !useGlyph && (c.type === "number" || numeric) && (
               <div
                 className="absolute right-0 bottom-0 hidden items-center gap-0.5 group-hover/field:flex"
                 onDoubleClick={(e) => e.stopPropagation()}
@@ -212,6 +282,7 @@ export default function CardRenderer({
             )}
           </div>
         );
+      }
     }
   };
 

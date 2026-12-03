@@ -133,7 +133,8 @@ def char_components(p):
                  derive={"sources": [a[0] for a in acts], "threshold": 1}),
         ]
         for aid, aname, arow in acts:
-            kids.append(comp(aid, "number", aname, 2, default=p["actions"].get(arow, 0)))
+            kids.append(comp(aid, "number", aname, 2, default=p["actions"].get(arow, 0),
+                             min=0, max=4, display="circle", glyphMax=10))
         g2.append(wrap(gid, glabel, kids))
     g3 = [
         comp("stress", "number", "压力", 3, default=0),

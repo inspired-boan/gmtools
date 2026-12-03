@@ -7,7 +7,7 @@ import {
   type ComponentDef,
   type TemplateDto,
 } from "../types";
-import CardRenderer from "./CardRenderer";
+import CardRenderer, { GlyphTrack } from "./CardRenderer";
 import { useTree } from "../store";
 
 interface NodeBrief {
@@ -188,34 +188,63 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
             />
           </label>
         );
-      case "number":
+      case "number": {
+        const numMin = c.min ?? 0;
+        const numMax = c.max ?? 1000;
+        const disp = c.display ?? "number";
+        const clamp = (n: number) => Math.max(numMin, Math.min(numMax, n));
+        const useGlyph = disp !== "number" && numMax <= (c.glyphMax ?? 10);
+        const cur = Number(value) || numMin;
         return (
           <label key={c.id} className="block" style={{ gridColumn: `span ${c.span}` }}>
             <span className="mb-1 block text-caption text-muted-soft">
               {c.label} {star}
             </span>
-            <div className="flex items-start gap-1">
-              <input
-                type="number"
-                className={`${inputCls} min-w-0 flex-1`}
-                value={value}
-                onChange={(e) => setValue(c.id, e.target.value === "" ? undefined : Number(e.target.value))}
-              />
-              <div className="flex shrink-0 flex-col gap-0.5">
-                {[1, -1].map((d) => (
-                  <button
-                    key={d}
-                    className="h-[17px] w-7 rounded-sm border border-hairline text-[11px] font-bold leading-none text-primary hover:border-primary hover:bg-primary/10"
-                    title={d > 0 ? "+1" : "-1"}
-                    onClick={() => setValue(c.id, (Number(value) || 0) + d)}
-                  >
-                    {d > 0 ? "+1" : "-1"}
-                  </button>
-                ))}
+            {useGlyph ? (
+              <div className="rounded-md border border-hairline bg-canvas px-2.5 py-2">
+                <GlyphTrack
+                  count={numMax - numMin}
+                  filled={Math.max(0, Math.min(numMax - numMin, cur - numMin))}
+                  shape={disp as "circle" | "triangle" | "square"}
+                  accent="#cc785c"
+                  onClick={(i) => {
+                    const target = numMin + i + 1;
+                    setValue(c.id, target !== cur ? target : numMin);
+                  }}
+                />
               </div>
-            </div>
+            ) : (
+              <div className="flex items-start gap-1">
+                <input
+                  type="number"
+                  min={numMin}
+                  max={numMax}
+                  className={`${inputCls} min-w-0 flex-1`}
+                  value={value}
+                  onChange={(e) =>
+                    setValue(
+                      c.id,
+                      e.target.value === "" ? undefined : clamp(Number(e.target.value)),
+                    )
+                  }
+                />
+                <div className="flex shrink-0 flex-col gap-0.5">
+                  {[1, -1].map((d) => (
+                    <button
+                      key={d}
+                      className="h-[17px] w-7 rounded-sm border border-hairline text-[11px] font-bold leading-none text-primary hover:border-primary hover:bg-primary/10"
+                      title={d > 0 ? "+1" : "-1"}
+                      onClick={() => setValue(c.id, clamp((Number(value) || numMin) + d))}
+                    >
+                      {d > 0 ? "+1" : "-1"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </label>
         );
+      }
       case "markdown":
         return (
           <label key={c.id} className="block" style={{ gridColumn: `span ${c.span}` }}>

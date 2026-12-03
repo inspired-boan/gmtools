@@ -37,7 +37,7 @@ function newComponent(type: ComponentType): ComponentDef {
     case "markdown":
       return { ...base, label: "描述", span: 12 };
     case "number":
-      return { ...base, label: "数值", default: 0 };
+      return { ...base, label: "数值", default: 0, min: 0, max: 1000, display: "number", glyphMax: 10 };
     case "dropdown":
       return { ...base, label: "状态", options: ["选项一", "选项二"], default: "选项一" };
     case "image":
@@ -632,15 +632,63 @@ function PropsPanel({ def, onChange }: { def: ComponentDef; onChange: (patch: Pa
       )}
 
       {def.type === "number" && (
-        <div>
-          <label className={label}>默认值</label>
-          <input
-            type="number"
-            className={input}
-            value={def.default != null ? String(def.default) : ""}
-            onChange={(e) => onChange({ default: e.target.value === "" ? undefined : Number(e.target.value) })}
-          />
-        </div>
+        <>
+          <div>
+            <label className={label}>默认值</label>
+            <input
+              type="number"
+              className={input}
+              value={def.default != null ? String(def.default) : ""}
+              onChange={(e) => onChange({ default: e.target.value === "" ? undefined : Number(e.target.value) })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className={label}>最小值</label>
+              <input
+                type="number"
+                className={input}
+                value={def.min ?? 0}
+                onChange={(e) => onChange({ min: Number(e.target.value) || 0 })}
+              />
+            </div>
+            <div>
+              <label className={label}>最大值</label>
+              <input
+                type="number"
+                className={input}
+                value={def.max ?? 1000}
+                onChange={(e) => onChange({ max: Number(e.target.value) || 1000 })}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={label}>展现形式</label>
+            <select
+              className={input}
+              value={def.display ?? "number"}
+              onChange={(e) => onChange({ display: e.target.value as ComponentDef["display"] })}
+            >
+              <option value="number">数字框</option>
+              <option value="circle">圆圈</option>
+              <option value="triangle">三角</option>
+              <option value="square">方块</option>
+            </select>
+          </div>
+          {(def.display ?? "number") !== "number" && (
+            <div>
+              <label className={label} title="最大值超过该数值时回退为数字框">
+                展现阈值 A
+              </label>
+              <input
+                type="number"
+                className={input}
+                value={def.glyphMax ?? 10}
+                onChange={(e) => onChange({ glyphMax: Number(e.target.value) || 10 })}
+              />
+            </div>
+          )}
+        </>
       )}
 
       {def.type === "dropdown" && (

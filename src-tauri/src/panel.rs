@@ -250,7 +250,7 @@ pub fn bump_card_value(
                     .trim()
                     .parse()
                     .map_err(|_| format!("变量 {} 的值不是数字", var_name))?;
-                let new = num + delta;
+                let new = clamp_to_range(&conn, &card_node_id, &comp_id, num + delta);
                 conn.execute(
                     "UPDATE panel_vars SET value = ?3 WHERE node_id = ?1 AND name = ?2",
                     params![panel_id, var_name, format!("{}", new)],
@@ -270,7 +270,7 @@ pub fn bump_card_value(
             .map_err(|_| format!("字段 {} 的值不是数字，无法 ±", comp_id))?,
         _ => 0.0,
     };
-    let new = num + delta;
+    let new = clamp_to_range(&conn, &card_node_id, &comp_id, num + delta);
     obj.insert(
         comp_id,
         serde_json::Value::Number(
@@ -294,4 +294,51 @@ fn now_ms() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis() as i64
+}
+
+/// 在模板组件树（含一层分组）中查找指定组件定义
+fn find_comp(v: &serde_json::Value, id: &str) -> Option<serde_json::Value> {
+    if let Some(arr) = v.as_array() {
+        for it in arr {
+            if it.get("id").and_then(|x| x.as_str()) == Some(id) {
+                return Some(it.clone());
+            }
+            if let Some(kids) = it.get("children") {
+                if let Some(f) = find_comp(kids, id) {
+                    return Some(f);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// 从组件定义读取数值范围（min/max），把 new 钳制到范围内
+fn clamp_to_range(conn: &rusqlite::Connection, card_node_id: &str, comp_id: &str, new: f64) -> f64 {
+    let tpl_id: String = match conn.query_row(
+        "SELECT template_id FROM card WHERE node_id = ?1",
+        params![card_node_id],
+        |r| r.get(0),
+    ) {
+        Ok(v) => v,
+        Err(_) => return new,
+    };
+    let comps: String = match conn.query_row(
+        "SELECT components FROM template WHERE node_id = ?1",
+        params![tpl_id],
+        |r| r.get(0),
+    ) {
+        Ok(v) => v,
+        Err(_) => return new,
+    };
+    let root: serde_json::Value = match serde_json::from_str(&comps) {
+        Ok(v) => v,
+        Err(_) => return new,
+    };
+    if let Some(c) = find_comp(&root, comp_id) {
+        let min = c.get("min").and_then(|x| x.as_f64()).unwrap_or(f64::NEG_INFINITY);
+        let max = c.get("max").and_then(|x| x.as_f64()).unwrap_or(f64::INFINITY);
+        return new.max(min).min(max);
+    }
+    new
 }
