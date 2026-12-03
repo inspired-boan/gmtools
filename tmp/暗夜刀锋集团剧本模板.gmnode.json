@@ -1,0 +1,237 @@
+{
+  "format": "gmtools-node",
+  "version": 1,
+  "exported_at": "1796287852Z",
+  "tree": {
+    "id": "1a4976eb-9bdc-453f-b360-62ef1f65df4c",
+    "parentId": null,
+    "nodeType": "template",
+    "name": "暗夜刀锋集团剧本模板",
+    "sortOrder": 3000.0,
+    "note": null,
+    "cols": [],
+    "rows": [],
+    "cells": [],
+    "children": [],
+    "template": {
+      "ruleId": "fc9483b9-1c53-44bf-931f-1a3aa980a619",
+      "size": "item",
+      "theme": "cream",
+      "components": [
+        {
+          "id": "c_r7l4s4",
+          "label": "基本信息",
+          "span": 12,
+          "type": "style"
+        },
+        {
+          "id": "c_35a8s1",
+          "label": "集团",
+          "placeholder": "填写内容",
+          "span": 4,
+          "type": "text"
+        },
+        {
+          "default": "选项一",
+          "id": "c_5yfxhc",
+          "label": "著称",
+          "options": [
+            "野心昭彰",
+            "冷酷残暴",
+            "胆大妄为",
+            "体面可敬",
+            "训练有素",
+            "明察秋毫",
+            "狡诈隐匿",
+            "奇异怪诞"
+          ],
+          "span": 4,
+          "type": "dropdown"
+        },
+        {
+          "id": "c_wn5q2u",
+          "label": "巢穴",
+          "span": 4,
+          "type": "markdown"
+        },
+        {
+          "default": 0,
+          "display": "triangle",
+          "glyphMax": 12,
+          "id": "c_edyh7k",
+          "label": "声名",
+          "max": 12,
+          "min": 0,
+          "span": 6,
+          "type": "number"
+        },
+        {
+          "default": 0,
+          "display": "square",
+          "glyphMax": 4,
+          "id": "c_pozo9u",
+          "label": "层级",
+          "max": 4,
+          "min": 0,
+          "span": 3,
+          "type": "number"
+        },
+        {
+          "default": "选项一",
+          "id": "c_rmct1c",
+          "label": "权势",
+          "options": [
+            "S强势",
+            "W弱势"
+          ],
+          "span": 3,
+          "type": "dropdown"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 9,
+          "id": "c_44ygh2",
+          "label": "罪熵",
+          "max": 9,
+          "min": 0,
+          "span": 6,
+          "type": "number"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 4,
+          "id": "c_9peuj5",
+          "label": "通缉等级",
+          "max": 4,
+          "min": 0,
+          "span": 6,
+          "type": "number"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 4,
+          "id": "c_u8ku11",
+          "label": "硬币",
+          "max": 4,
+          "min": 0,
+          "span": 6,
+          "type": "number"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 4,
+          "id": "c_l624ov",
+          "label": "金库",
+          "max": 4,
+          "min": 0,
+          "span": 6,
+          "type": "number"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 8,
+          "id": "c_tscmvq",
+          "label": "扩展金库",
+          "max": 8,
+          "min": 0,
+          "span": 12,
+          "type": "number"
+        },
+        {
+          "columns": [
+            "类型",
+            "描述",
+            "护甲",
+            "状态",
+            "锋刃",
+            "崩口"
+          ],
+          "id": "c_66811e",
+          "label": "麾下",
+          "span": 12,
+          "type": "table"
+        },
+        {
+          "id": "c_utzlwv",
+          "label": "熟识",
+          "span": 12,
+          "type": "markdown"
+        },
+        {
+          "id": "c_cyl7b0",
+          "label": "猎场/偏好",
+          "span": 12,
+          "type": "markdown"
+        }
+      ],
+      "autoHeight": false,
+      "backComponents": [
+        {
+          "children": [
+            {
+              "id": "c_8ozyrj",
+              "label": "集团强化",
+              "span": 12,
+              "type": "markdown"
+            },
+            {
+              "id": "c_00qipm",
+              "label": "巢穴强化",
+              "span": 12,
+              "type": "markdown"
+            },
+            {
+              "id": "c_j64fy0",
+              "label": "质量强化",
+              "span": 12,
+              "type": "markdown"
+            },
+            {
+              "id": "c_8bj1bj",
+              "label": "训练强化",
+              "span": 12,
+              "type": "markdown"
+            },
+            {
+              "id": "c_bbxpi2",
+              "label": "麾下强化",
+              "span": 12,
+              "type": "markdown"
+            }
+          ],
+          "id": "c_6c3yun",
+          "label": "强化",
+          "span": 12,
+          "type": "group"
+        },
+        {
+          "id": "c_00raia",
+          "label": "资本",
+          "span": 12,
+          "type": "markdown"
+        },
+        {
+          "id": "c_mxg2qt",
+          "label": "特殊能力",
+          "span": 12,
+          "type": "markdown"
+        },
+        {
+          "id": "c_mwvsv5",
+          "label": "监狱资本",
+          "span": 12,
+          "type": "markdown"
+        }
+      ]
+    },
+    "card": null,
+    "cardView": null,
+    "panel": null
+  },
+  "images": {}
+}

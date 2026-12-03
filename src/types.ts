@@ -20,7 +20,8 @@ export type ComponentType =
   | "group"
   | "style"
   | "derived"
-  | "clock";
+  | "clock"
+  | "table";
 
 export interface ComponentStyle {
   color?: string;
@@ -49,6 +50,8 @@ export interface ComponentDef {
   glyphMax?: number;
   /** clock 专用：时钟分段数（圆分几份，2~24） */
   segments?: number;
+  /** table 专用：列名（表头） */
+  columns?: string[];
 }
 
 export type CardSize = "npc" | "item" | "art" | "wide";

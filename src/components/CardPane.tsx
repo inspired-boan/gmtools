@@ -359,6 +359,71 @@ export default function CardPane({ nodeId }: { nodeId: string }) {
           </div>
         );
       }
+      case "table": {
+        const cols = c.columns ?? [];
+        const rows: string[][] = Array.isArray(card.data[c.id])
+          ? (card.data[c.id] as string[][])
+          : [];
+        const setRows = (next: string[][]) => setValue(c.id, next);
+        return (
+          <div key={c.id} style={{ gridColumn: `span ${c.span}` }}>
+            <span className="mb-1 block text-caption text-muted-soft">
+              {c.label} {star}
+            </span>
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  {cols.map((col, i) => (
+                    <th
+                      key={i}
+                      className="border border-hairline bg-surface-soft px-1 py-1 text-left text-caption text-muted"
+                    >
+                      {col}
+                    </th>
+                  ))}
+                  <th className="w-8 border border-hairline bg-surface-soft" />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, ri) => (
+                  <tr key={ri}>
+                    {cols.map((_, ci) => (
+                      <td key={ci} className="border border-hairline p-0">
+                        <input
+                          className="h-7 w-full min-w-0 bg-transparent px-1.5 text-caption text-body focus:bg-canvas focus:outline-none"
+                          value={r[ci] ?? ""}
+                          onChange={(e) =>
+                            setRows(
+                              rows.map((row, i) =>
+                                i === ri ? row.map((v, j) => (j === ci ? e.target.value : v)) : row,
+                              ),
+                            )
+                          }
+                        />
+                      </td>
+                    ))}
+                    <td className="border border-hairline text-center">
+                      <button
+                        className="text-caption text-muted hover:text-error"
+                        title="删除行"
+                        onClick={() => setRows(rows.filter((_, i) => i !== ri))}
+                      >
+                        ✕
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button
+              className="mt-1 h-7 w-full rounded-sm border border-dashed border-hairline text-caption text-muted hover:border-primary hover:text-primary"
+              onClick={() => setRows([...rows, cols.map(() => "")])}
+            >
+              + 添加行
+            </button>
+          </div>
+        );
+      }
       case "group":
         return (
           <fieldset

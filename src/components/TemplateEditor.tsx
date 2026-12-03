@@ -44,6 +44,8 @@ function newComponent(type: ComponentType): ComponentDef {
       return { ...base, label: "图片", span: 12 };
     case "clock":
       return { ...base, label: "时钟", span: 3, segments: 6, default: 0 };
+    case "table":
+      return { ...base, label: "表格", span: 12, columns: ["名称", "数量", "备注"] };
     case "group":
       return { ...base, label: "分组", span: 12, children: [] };
     case "style":
@@ -142,6 +144,7 @@ const PALETTE: { type: ComponentType; name: string }[] = [
   { type: "dropdown", name: "下拉框" },
   { type: "image", name: "图片" },
   { type: "clock", name: "时钟" },
+  { type: "table", name: "表格" },
   { type: "group", name: "分组容器" },
   { type: "style", name: "风格区块" },
 ];
@@ -751,6 +754,16 @@ function PropsPanel({
             onChange={(e) =>
               onChange({ segments: Math.max(2, Math.min(24, Number(e.target.value) || 6)) })
             }
+          />
+        </div>
+      )}
+      {def.type === "table" && (
+        <div>
+          <label className={label}>列名（每行一个）</label>
+          <textarea
+            className="h-24 w-full rounded-sm border border-hairline bg-canvas px-2 py-1 text-body-sm text-ink focus:border-primary focus:outline-none"
+            value={(def.columns ?? []).join("\n")}
+            onChange={(e) => onChange({ columns: e.target.value.split("\n") })}
           />
         </div>
       )}

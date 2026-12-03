@@ -124,6 +124,48 @@ export function GlyphTrack({
  * 卡片渲染器（view 模式）：模板组件 + 数据 → 卡片。
  * 供卡片节点预览与表格卡片墙复用。
  */
+/** 3D 倾斜 + 烫金光泽包裹层（自持 refs，可在正反两面各自实例化） */
+function TiltBody({ width, children }: { width: number; children: React.ReactNode }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const foilRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const card = cardRef.current;
+    const foil = foilRef.current;
+    if (!card || !foil) return;
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    const rx = (0.5 - py) * 14;
+    const ry = (px - 0.5) * 14;
+    card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    card.style.filter = `brightness(${(1.08 - 0.12 * py).toFixed(3)})`;
+    foil.style.opacity = "1";
+    foil.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    foil.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+  };
+
+  const handleMouseLeave = () => {
+    const card = cardRef.current;
+    const foil = foilRef.current;
+    if (card) {
+      card.style.transform = "";
+      card.style.filter = "";
+    }
+    if (foil) foil.style.opacity = "0";
+  };
+
+  return (
+    <div className="card-3d-scene" style={{ width }}>
+      <div ref={cardRef} className="card-3d relative" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
+        {children}
+        {/* 烫金光泽层：跟随光标的金色泛光 + 斜向扫过条纹 */}
+        <div ref={foilRef} className="card-foil" />
+      </div>
+    </div>
+  );
+}
+
 export default function CardRenderer({
   components,
   backComponents,
@@ -255,6 +297,56 @@ export default function CardRenderer({
             )}
           </div>
         );
+      case "table": {
+        const cols = c.columns ?? [];
+        const rows = Array.isArray(data[c.id]) ? (data[c.id] as string[][]) : [];
+        return (
+          <div key={c.id} style={{ gridColumn: `span ${c.span}` }}>
+            {c.label && (
+              <p className="mb-1 text-caption" style={{ color: t.muted }}>
+                {c.label}
+              </p>
+            )}
+            <table
+              className="w-full border-collapse text-body-sm"
+              style={{ border: `1px solid ${t.border}` }}
+            >
+              <thead>
+                <tr>
+                  {cols.map((col, i) => (
+                    <th
+                      key={i}
+                      className="px-2 py-1 text-left text-caption font-medium"
+                      style={{ border: `1px solid ${t.border}`, background: t.surface, color: t.muted }}
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length > 0 ? (
+                  rows.map((r, ri) => (
+                    <tr key={ri}>
+                      {cols.map((_, ci) => (
+                        <td key={ci} className="px-2 py-1" style={{ border: `1px solid ${t.border}`, color: t.ink }}>
+                          {r[ci] ?? ""}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={Math.max(1, cols.length)} className="px-2 py-2 text-center text-caption" style={{ color: t.muted }}>
+                      （空）
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
       case "clock": {
         const segs = c.segments ?? 6;
         const cur = Math.max(0, Math.min(segs, Number(data[c.id]) || 0));
@@ -383,36 +475,6 @@ export default function CardRenderer({
     }
   };
 
-  // ---------- 3D 倾斜 + 烫金光泽（参考 steam0917 achievementcard/gamecard） ----------
-  const cardRef = useRef<HTMLDivElement>(null);
-  const foilRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const card = cardRef.current;
-    const foil = foilRef.current;
-    if (!card || !foil) return;
-    const r = card.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    const rx = (0.5 - py) * 14;
-    const ry = (px - 0.5) * 14;
-    card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    card.style.filter = `brightness(${(1.08 - 0.12 * py).toFixed(3)})`;
-    foil.style.opacity = "1";
-    foil.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-    foil.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-  };
-
-  const handleMouseLeave = () => {
-    const card = cardRef.current;
-    const foil = foilRef.current;
-    if (card) {
-      card.style.transform = "";
-      card.style.filter = "";
-    }
-    if (foil) foil.style.opacity = "0";
-  };
-
   // ---------- 双面翻面 ----------
   const hasBack = flippable && !!backComponents?.length;
   const [flipped, setFlipped] = useState(false);
@@ -446,34 +508,24 @@ export default function CardRenderer({
     </div>
   );
 
-  // 双面：翻转容器（正/反两面 3D 翻转动画）
+  // 双面：翻转容器（正/反两面 3D 翻转动画）；两面各自带倾斜/烫金动效
   if (hasBack) {
     return (
       <div className="flip-scene self-start" style={{ width: dim.w }}>
         <div className="flip-inner" style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
           <div className="flip-face">
             <div className="relative">
-              {flat ? (
-                faceBody(components)
-              ) : (
-                <div className="card-3d-scene" style={{ width: dim.w }}>
-                  <div
-                    ref={cardRef}
-                    className="card-3d relative"
-                    onMouseMove={handleMouseMove}
-                    onMouseLeave={handleMouseLeave}
-                  >
-                    {faceBody(components)}
-                    <div ref={foilRef} className="card-foil" />
-                  </div>
-                </div>
-              )}
+              {flat ? faceBody(components) : <TiltBody width={dim.w}>{faceBody(components)}</TiltBody>}
               {flipBtn}
             </div>
           </div>
           <div className="flip-face flip-back">
             <div className="relative">
-              {faceBody(backComponents!)}
+              {flat ? (
+                faceBody(backComponents!)
+              ) : (
+                <TiltBody width={dim.w}>{faceBody(backComponents!)}</TiltBody>
+              )}
               {flipBtn}
             </div>
           </div>
@@ -502,12 +554,8 @@ export default function CardRenderer({
   }
 
   return (
-    <div className="card-3d-scene self-start" style={{ width: dim.w }}>
-      <div ref={cardRef} className="card-3d relative" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
-        {faceBody(components)}
-        {/* 烫金光泽层：跟随光标的金色泛光 + 斜向扫过条纹 */}
-        <div ref={foilRef} className="card-foil" />
-      </div>
+    <div className="self-start" style={{ width: dim.w }}>
+      <TiltBody width={dim.w}>{faceBody(components)}</TiltBody>
     </div>
   );
 }

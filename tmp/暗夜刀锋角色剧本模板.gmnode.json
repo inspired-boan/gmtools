@@ -1,7 +1,7 @@
 {
   "format": "gmtools-node",
   "version": 1,
-  "exported_at": "1796276917Z",
+  "exported_at": "1796287847Z",
   "tree": {
     "id": "b32e1e08-3336-4594-90c2-898d2865134d",
     "parentId": null,
@@ -373,6 +373,34 @@
         {
           "id": "c_106t2z",
           "label": "特殊能力",
+          "span": 12,
+          "type": "markdown"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 4,
+          "id": "c_ae6nhf",
+          "label": "硬币",
+          "max": 4,
+          "min": 0,
+          "span": 5,
+          "type": "number"
+        },
+        {
+          "default": 0,
+          "display": "circle",
+          "glyphMax": 40,
+          "id": "c_4fswpi",
+          "label": "存款",
+          "max": 40,
+          "min": 0,
+          "span": 7,
+          "type": "number"
+        },
+        {
+          "id": "c_zehpn0",
+          "label": "携带物品",
           "span": 12,
           "type": "markdown"
         }
